@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Beavrillion — BCD Daily Challenge</title>
+  <link rel="stylesheet" href="style.css" />
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&display=swap" rel="stylesheet">
+</head>
+<body>
+  <div class="app-container">
+    <header>
+      <div class="brand">
+        <div class="logo-badge">BCD</div>
+        <div>
+          <h1>BEAVRILLION</h1>
+          <p class="subtitle">Beaver Country Day Daily Trivia & Puzzle</p>
+        </div>
+      </div>
+      <div class="header-actions">
+        <button id="party-btn" class="btn btn-party" title="Host or join a live Beaver Lodge!">
+          🪵 Lodge Party
+        </button>
+        <button id="stats-btn" class="btn btn-icon" title="Your Stats">📊</button>
+        <button id="help-btn" class="btn btn-icon" title="How to Play">❓</button>
+      </div>
+    </header>
+
+    <div class="status-bar">
+      <div class="status-item">
+        <span class="label">DAILY #</span>
+        <span id="daily-number" class="value">--</span>
+      </div>
+      <div class="status-item">
+        <span class="label">STREAK</span>
+        <span id="streak-count" class="value">0</span>
+      </div>
+      <div class="status-item">
+        <span class="label">NEXT REFRESH</span>
+        <span id="countdown" class="value">00:00:00</span>
+      </div>
+    </div>
+
+    <main id="game-area">
+      <!-- Mode Toggle -->
+      <div class="mode-tabs">
+        <button class="tab active" data-mode="daily">Daily Challenge</button>
+        <button class="tab" data-mode="lodge">Lodge Party (Multiplayer)</button>
+      </div>
+
+      <!-- Daily Game View -->
+      <section id="daily-view" class="card">
+        <div class="question-meta">
+          <span id="category-badge" class="badge">CAMPUS LORE</span>
+          <span id="progress-text">Question 1 of 5</span>
+        </div>
+
+        <h2 id="question-text">Loading today's Beaver Country Day challenge...</h2>
+
+        <div id="options-container" class="options-grid">
+          <!-- Buttons injected by JS -->
+        </div>
+
+        <div id="feedback-box" class="feedback hidden"></div>
+
+        <div class="card-footer">
+          <button id="next-btn" class="btn btn-primary hidden">Next Question →</button>
+        </div>
+      </section>
+
+      <!-- Daily Results View -->
+      <section id="results-view" class="card hidden">
+        <div class="results-header">
+          <div class="trophy">🦫</div>
+          <h2>Daily Run Complete!</h2>
+          <p id="results-subtitle">You finished today's Beavrillion.</p>
+        </div>
+
+        <div class="score-display">
+          <span id="final-score">0</span> / 5
+        </div>
+
+        <div id="emoji-grid" class="emoji-grid"></div>
+
+        <div class="results-actions">
+          <button id="share-btn" class="btn btn-primary">Copy Share Card</button>
+          <button id="start-lodge-from-results" class="btn btn-party">Start a Lodge Party</button>
+        </div>
+        <p id="share-toast" class="toast hidden">Copied to clipboard!</p>
+      </section>
+
+      <!-- Lodge Party View (Renamed Puffer Party) -->
+      <section id="lodge-view" class="card hidden">
+        <div class="lodge-header">
+          <h2>🪵 Lodge Party</h2>
+          <p>Compete live with your BCD friends using a shared room code (just like Puffer Parties, Beaver-style).</p>
+        </div>
+
+        <div id="lodge-lobby">
+          <div class="form-group">
+            <label for="player-name">Your Display Name</label>
+            <input type="text" id="player-name" placeholder="e.g., Hammond St. Legend" maxlength="20" />
+          </div>
+
+          <div class="lodge-split">
+            <div class="lodge-box">
+              <h3>Create a Lodge</h3>
+              <p>Start a 5-round timed party with a fresh room code.</p>
+              <button id="create-room-btn" class="btn btn-primary full-width">Create Lodge Code</button>
+            </div>
+            <div class="lodge-box">
+              <h3>Join a Lodge</h3>
+              <input type="text" id="room-code-input" placeholder="ENTER CODE (e.g. BCD42)" maxlength="6" />
+              <button id="join-room-btn" class="btn btn-secondary full-width">Join Lodge</button>
+            </div>
+          </div>
+        </div>
+
+        <div id="lodge-active" class="hidden">
+          <div class="room-banner">
+            <div>
+              <span class="label">LODGE CODE</span>
+              <div id="active-room-code" class="room-code">BCD00</div>
+            </div>
+            <button id="copy-room-btn" class="btn btn-small">Copy Code</button>
+          </div>
+
+          <div class="lodge-players">
+            <h4>Players in Lodge</h4>
+            <ul id="player-list"></ul>
+          </div>
+
+          <div class="party-note">
+            <strong>Live Sync Note:</strong> Right now this Lodge runs in instant local/solo-host mode so you can play immediately on GitHub Pages. Check <code>README.md</code> for the 3-minute Firebase hookup to sync scores across devices in real time!
+          </div>
+
+          <div class="card-footer">
+            <button id="leave-room-btn" class="btn btn-secondary">Leave Lodge</button>
+            <button id="start-party-game-btn" class="btn btn-party">Start 5-Round Party</button>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer>
+      <p>Made for the <strong>Beaver Country Day School</strong> community • Chestnut Hill, MA</p>
+      <p class="tiny">Go Beavers! Blue &amp; White Forever. Refreshes daily at midnight local time.</p>
+    </footer>
+  </div>
+
+  <!-- Stats Modal -->
+  <div id="stats-modal" class="modal hidden">
+    <div class="modal-content">
+      <button class="close-modal" data-close="stats-modal">×</button>
+      <h2>Your Beavrillion Stats</h2>
+      <div class="stats-grid">
+        <div class="stat-box">
+          <div id="stat-played" class="stat-num">0</div>
+          <div class="stat-label">Played</div>
+        </div>
+        <div class="stat-box">
+          <div id="stat-win-pct" class="stat-num">0%</div>
+          <div class="stat-label">Avg Score</div>
+        </div>
+        <div class="stat-box">
+          <div id="stat-streak" class="stat-num">0</div>
+          <div class="stat-label">Streak</div>
+        </div>
+        <div class="stat-box">
+          <div id="stat-best" class="stat-num">0</div>
+          <div class="stat-label">Best Streak</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Help Modal -->
+  <div id="help-modal" class="modal hidden">
+    <div class="modal-content">
+      <button class="close-modal" data-close="help-modal">×</button>
+      <h2>How to Play Beavrillion</h2>
+      <ul class="help-list">
+        <li><strong>Daily Challenge:</strong> Every day at midnight, 5 fresh Beaver Country Day School trivia questions unlock automatically—no backend required!</li>
+        <li><strong>Streaks & Sharing:</strong> Complete the daily set to build your streak and copy your Beaver emoji score card to share in group chats.</li>
+        <li><strong>Lodge Party:</strong> Our Beaver-themed spin on Puffer Parties! Create a room code and challenge friends to a fast-paced 5-round campus showdown.</li>
+      </ul>
+    </div>
+  </div>
+
+  <script src="questions.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
