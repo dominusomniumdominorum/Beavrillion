@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>BEAVRILLION // 8-Bit BCD Rarity Game</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=VT323&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="scanlines"></div>
+  <div class="crt-frame">
+    <header class="pixel-box">
+      <div class="brand">
+        <div class="pixel-mascot" aria-label="8-bit Beaver">
+          <!-- Crisp 12x12 inline SVG pixel beaver -->
+          <svg viewBox="0 0 12 12" width="44" height="44" shape-rendering="crispEdges">
+            <rect x="2" y="1" width="2" height="2" fill="#8B5A2B"/>
+            <rect x="8" y="1" width="2" height="2" fill="#8B5A2B"/>
+            <rect x="2" y="2" width="8" height="7" fill="#A06B38"/>
+            <rect x="1" y="4" width="10" height="4" fill="#A06B38"/>
+            <rect x="3" y="4" width="1" height="1" fill="#111"/>
+            <rect x="8" y="4" width="1" height="1" fill="#111"/>
+            <rect x="5" y="5" width="2" height="1" fill="#3B2314"/>
+            <rect x="4" y="6" width="4" height="2" fill="#E6C7A8"/>
+            <rect x="5" y="7" width="1" height="2" fill="#FFF"/>
+            <rect x="6" y="7" width="1" height="2" fill="#FFF"/>
+            <rect x="3" y="9" width="6" height="2" fill="#003366"/>
+            <rect x="4" y="10" width="4" height="1" fill="#4DA6FF"/>
+          </svg>
+        </div>
+        <div>
+          <h1 class="title">BEAVRILLION</h1>
+          <p class="subtitle">BCD // 1-IN-A-KRILLION ARCADE</p>
+        </div>
+      </div>
+
+      <div class="header-btns">
+        <button id="sound-toggle" class="pixel-btn btn-mini" title="Toggle 8-bit SFX">SFX: ON</button>
+        <button id="lodge-nav-btn" class="pixel-btn btn-gold">LODGE PARTY</button>
+      </div>
+    </header>
+
+    <div class="hud-bar">
+      <div class="hud-cell pixel-box-sm">
+        <span class="hud-label">DAY</span>
+        <span id="daily-num" class="hud-val">#001</span>
+      </div>
+      <div class="hud-cell pixel-box-sm">
+        <span class="hud-label">SCORE</span>
+        <span id="live-score" class="hud-val">0</span>
+      </div>
+      <div class="hud-cell pixel-box-sm">
+        <span class="hud-label">REFRESH</span>
+        <span id="countdown" class="hud-val">00:00:00</span>
+      </div>
+    </div>
+
+    <main>
+      <!-- Mode Selector -->
+      <div class="mode-row">
+        <button class="pixel-btn mode-tab active" data-mode="daily">DAILY RUN</button>
+        <button class="pixel-btn mode-tab" data-mode="lodge">LODGE PARTY</button>
+        <button class="pixel-btn mode-tab" data-mode="archive">VAULT</button>
+      </div>
+
+      <!-- DAILY / PARTY GAME SCREEN -->
+      <section id="game-screen" class="pixel-box card">
+        <div class="round-meta">
+          <span id="prompt-badge" class="tag">ROUND 1/5</span>
+          <span id="category-tag" class="tag tag-blue">DEEP CUT</span>
+        </div>
+
+        <h2 id="prompt-text" class="prompt-title">LOADING PROMPT...</h2>
+        <p id="prompt-hint" class="prompt-sub">Name the NICHE-EST valid answer you know. Rarer = MORE POINTS!</p>
+
+        <form id="answer-form" autocomplete="off">
+          <div class="input-row">
+            <input
+              type="text"
+              id="answer-input"
+              class="pixel-input"
+              placeholder="TYPE YOUR NICHE ANSWER..."
+              maxlength="48"
+              required
+            />
+            <button type="submit" id="submit-btn" class="pixel-btn btn-submit">LOCK IN</button>
+          </div>
+        </form>
+
+        <!-- Reveal Card -->
+        <div id="reveal-panel" class="reveal-panel hidden">
+          <div class="reveal-header">
+            <span id="rarity-badge" class="rarity-pill">MYTHIC</span>
+            <span id="points-awarded" class="points-pop">+1000 PTS</span>
+          </div>
+          <p id="reveal-flavor" class="reveal-flavor"></p>
+
+          <div class="rarity-meter-wrap">
+            <div class="meter-label">
+              <span>MAINSTREAM</span>
+              <span>RARITY</span>
+              <span>KRILLION</span>
+            </div>
+            <div class="meter-track">
+              <div id="meter-fill" class="meter-fill"></div>
+            </div>
+          </div>
+
+          <div class="examples-box">
+            <div class="ex-title">OTHER VALID ARCHIVE CUTS:</div>
+            <div id="sample-answers" class="chip-list"></div>
+          </div>
+
+          <div class="reveal-actions">
+            <button id="next-round-btn" class="pixel-btn btn-primary">NEXT ROUND →</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- RESULTS SCREEN -->
+      <section id="results-screen" class="pixel-box card hidden">
+        <div class="results-top">
+          <div class="pixel-trophy">🏆</div>
+          <h2 id="results-title">RUN COMPLETE!</h2>
+          <p id="results-rank" class="rank-line">RANK: HAMMOND ST. LEGEND</p>
+        </div>
+
+        <div class="final-score-box">
+          <div class="big-num" id="final-score">0</div>
+          <div class="max-note">MAX POSSIBLE: 5000 PTS</div>
+        </div>
+
+        <div id="breakdown-list" class="breakdown-list"></div>
+
+        <div class="results-btns">
+          <button id="share-btn" class="pixel-btn btn-primary">COPY SHARE GRID</button>
+          <button id="to-lodge-btn" class="pixel-btn btn-gold">HOST LODGE PARTY</button>
+        </div>
+        <p id="copy-toast" class="toast hidden">COPIED TO CLIPBOARD!</p>
+      </section>
+
+      <!-- LODGE PARTY SCREEN (RENAMED PUFFER PARTY) -->
+      <section id="lodge-screen" class="pixel-box card hidden">
+        <h2 class="section-head">🪵 LODGE PARTY</h2>
+        <p class="section-sub">Our 8-bit Beaver spin on Puffer Parties! Battle friends for the NICHE-EST campus answers.</p>
+
+        <div id="lodge-lobby">
+          <label class="field-label" for="player-handle">PLAYER TAG</label>
+          <input type="text" id="player-handle" class="pixel-input full" placeholder="e.g. RND_WIZARD" maxlength="16" />
+
+          <div class="lodge-grid">
+            <div class="lodge-card">
+              <h3>HOST LODGE</h3>
+              <p>Generate a room code & launch a 5-round rarity battle.</p>
+              <button id="create-lodge-btn" class="pixel-btn btn-primary full">CREATE CODE</button>
+            </div>
+            <div class="lodge-card">
+              <h3>JOIN LODGE</h3>
+              <input type="text" id="join-code-input" class="pixel-input full" placeholder="CODE (e.g. BVR42)" maxlength="6" />
+              <button id="join-lodge-btn" class="pixel-btn btn-blue full">ENTER LODGE</button>
+            </div>
+          </div>
+        </div>
+
+        <div id="lodge-room" class="hidden">
+          <div class="room-code-bar">
+            <div>
+              <span class="hud-label">ROOM CODE</span>
+              <div id="room-code-display" class="room-code-big">BVR00</div>
+            </div>
+            <button id="copy-code-btn" class="pixel-btn btn-mini">COPY</button>
+          </div>
+
+          <div class="roster-box">
+            <div class="ex-title">PLAYERS IN LODGE</div>
+            <ul id="lodge-roster"></ul>
+          </div>
+
+          <div class="reveal-actions spread">
+            <button id="leave-lodge-btn" class="pixel-btn btn-mini">LEAVE</button>
+            <button id="start-lodge-btn" class="pixel-btn btn-gold">START 5-ROUND PARTY!</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- ARCHIVE / HOW TO PLAY -->
+      <section id="archive-screen" class="pixel-box card hidden">
+        <h2 class="section-head">📜 THE BCD VAULT</h2>
+        <p class="section-sub">How rarity scoring works in Beavrillion:</p>
+        <ul class="vault-rules">
+          <li><span class="r-dot mythic"></span> <strong>1-IN-A-KRILLION (900–1000 PTS):</strong> Ultra-niche Beaver archive deep cuts, specific class years, obscure rooms, or deep lore.</li>
+          <li><span class="r-dot deep"></span> <strong>DEEP CUT (650–899 PTS):</strong> Real insider BCD knowledge that most casuals miss.</li>
+          <li><span class="r-dot solid"></span> <strong>SOLID (350–649 PTS):</strong> Accurate campus answer, moderately common.</li>
+          <li><span class="r-dot common"></span> <strong>MAINSTREAM (100–349 PTS):</strong> Everyone knows this one! Go deeper next round.</li>
+        </ul>
+        <p class="section-sub" style="margin-top:14px;">Even if you type a wild deep cut that isn't pre-tagged in our dictionary, the smart fuzzy matcher rewards authentic Beaver terms and specificity—so dig into the archives!</p>
+      </section>
+    </main>
+
+    <footer class="footer">
+      <p>BEAVER COUNTRY DAY SCHOOL // 791 HAMMOND ST // CHESTNUT HILL, MA</p>
+      <p>ROLL BEAVS • BLUE &amp; WHITE • REFRESHES DAILY AT MIDNIGHT</p>
+    </footer>
+  </div>
+
+  <script src="prompts.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
